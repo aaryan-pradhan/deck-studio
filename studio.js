@@ -89,6 +89,8 @@ const save = async () => {
 
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && editing) return setEdit(false);
+  // Enter adds a line break: the browser's default <div> inside a <p> breaks the slide's markup.
+  if (e.key === 'Enter' && e.target.isContentEditable) { e.preventDefault(); return document.execCommand('insertLineBreak'); }
   if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase(), sel = getSelection(), t = sel.toString();
   if (['arrowright', ' ', 'pagedown'].includes(k)) go(1);
