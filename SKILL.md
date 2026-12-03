@@ -1,6 +1,6 @@
 ---
 name: deck-studio
-description: Builds and runs Aaryan's HTML slide decks. He sees one deck tab, edits text himself (E, then Esc saves), reads each slide's script in the sidebar, and sends his own explanation of a slide from the sidebar; a star student checks it here, approving first and flagging only real mistakes. Use on /deck-studio, "open the deck", "new deck for <name>", "make slides", a pasted Google Slides or .pptx link for a deck template, or when a "--- slide N" send arrives.
+description: Builds and runs Aaryan's HTML slide decks. He sees one deck tab, edits text himself (E, then Esc saves), reads each slide's script in the sidebar, and sends his own explanation of a slide from the sidebar; a star student checks it here, approving first and flagging only real mistakes. Use on /deck-studio, "open the deck", "new deck for <name>", "make slides", a pasted Google Slides or .pptx link for a deck template, or when a slide send arrives from the inbox.
 model: sonnet
 ---
 
