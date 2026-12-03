@@ -34,7 +34,7 @@ const fit = () => {
   document.body.style.paddingRight = w + 'px';
   document.getElementById('stage').style.transform = `scale(${Math.min((innerWidth - w) / 1280, innerHeight / 720) * 0.96})`;
 };
-document.body.classList.toggle('notes', localStorage.getItem('studio:notes') !== '0');
+document.body.classList.toggle('notes', location.search !== '?bare' && localStorage.getItem('studio:notes') !== '0');  // ?bare: slide only, for screenshots
 
 // Send: the explanation lands in <deck>/.inbox, which Claude watches.
 const send = async () => {
