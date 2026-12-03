@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """deck-studio: one HTML deck, edited in the browser, explained to Claude.
 
+  studio.py open <deck> [N]   (re)start the server for <deck> and show slide N in the one deck tab
   studio.py serve <deck>      serve <deck>/index.html at http://localhost:8765
   studio.py slide <deck> [N]  print slide N (default: the one open in Chrome) as plain text
 
 While served, the deck saves E/Esc edits into index.html, and the sidebar's Send
 appends "--- slide N" plus the text to <deck>/.inbox, which Claude watches.
 """
-import html, http.server, os, pathlib, re, subprocess, sys
+import html, http.server, os, pathlib, re, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 PORT = int(os.environ.get('STUDIO_PORT', 8765))
@@ -52,6 +53,28 @@ def serve(deck):
     http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
 
 
+def open_deck(deck, n):
+    """Restart the server for this deck, then point Chrome's localhost deck tab at slide n (or open one)."""
+    subprocess.run(f'lsof -ti tcp:{PORT} | xargs kill', shell=True, stderr=subprocess.DEVNULL)
+    time.sleep(0.2)
+    subprocess.Popen([sys.executable, __file__, 'serve', deck], stdout=subprocess.DEVNULL, start_new_session=True)
+    time.sleep(0.3)
+    url = f'http://localhost:{PORT}/index.html#{n}'
+    subprocess.run(['osascript', '-e', f'''tell application "Google Chrome"
+        repeat with w in windows
+            repeat with t in tabs of w
+                if URL of t contains "localhost:{PORT}" then
+                    set URL of t to "{url}"
+                    reload t
+                    return
+                end if
+            end repeat
+        end repeat
+        open location "{url}"
+    end tell'''])
+    print(url)
+
+
 def open_slide():
     """Number of the slide open in Chrome's deck tab (its URL ends in #N), else 1."""
     urls = subprocess.run(['osascript', '-e', 'tell application "Google Chrome" to get URL of tabs of windows'],
@@ -72,8 +95,12 @@ def slide(deck, n):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
     cmd, deck = sys.argv[1], pathlib.Path(sys.argv[2]).resolve()
-    if cmd == 'serve':
+    if cmd == 'open':
+        open_deck(deck, int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+    elif cmd == 'serve':
         serve(deck)
     elif cmd == 'slide':
         slide(deck, int(sys.argv[3]) if len(sys.argv) > 3 else open_slide())
