@@ -104,6 +104,8 @@ addEventListener('click', e => {
   if (m) { const k = hls.findIndex(([i, t]) => i === cur && t === m.textContent); if (k >= 0) hls.splice(k, 1); saveHL(); m.replaceWith(...m.childNodes); }
 }, true);
 addEventListener('click', e => { if (!editing && !e.target.closest('a, mark.hl, #studio') && !getSelection().toString()) go(1); });
+// Paste as plain text, so pasted words take the slide's font and size, not the source's.
+addEventListener('paste', e => { if (!e.target.isContentEditable) return; e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 addEventListener('beforeunload', e => { if (dirty.size || editing) e.preventDefault(); });
 addEventListener('resize', fit); fit(); show();
 addEventListener('DOMContentLoaded', () => {
